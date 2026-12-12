@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="마음틔움. 아이의 마음을 이해하고 서로의 이야기를 나누며 함께 성장하는 공간.">
-  <title>마음틔움 | 마음이 자라고, 이해가 피어나는 곳</title>
+  <meta name="description" content="마음틔움. 아이의 마음을 살피고, 부모의 고민을 나누며, 필요한 도움을 연결합니다. 부모를 위한 마음 안내서, 아이의 마음을 이해하는 자료실, 상담기관 안내.">
+  <title>마음틔움 | 아이의 마음을 이해하는 첫걸음</title>
 
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,51 +21,186 @@
         마음틔움
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="메뉴 열기">
+      <button class="menu-toggle" id="menuToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mainNav">
         ☰
       </button>
 
-      <nav class="nav" id="mainNav">
+      <nav class="nav" id="mainNav" aria-label="주 메뉴">
         <a href="#home">홈</a>
-        <a href="#journey">상담여정</a>
-        <a href="#stories">마음 이야기</a>
-        <a href="#about">소개</a>
+        <a href="#guide">부모를 위한 마음 안내서</a>
+        <a href="#resources">아이의 마음을 이해하는 자료실</a>
+        <a href="#help">도움이 필요한 사람을 위한 안내</a>
       </nav>
     </div>
   </header>
 
   <main>
 
-    <!-- 메인 화면 -->
+    <!-- 첫 화면 -->
     <section class="hero" id="home">
       <div class="hero-inner">
 
-        <div class="hero-text">
-          <p class="eyebrow">마음틔움</p>
+        <p class="eyebrow">마음틔움</p>
 
-          <h1>
-            마음이 자라고,<br>
-            <span>이해가 피어나는 곳</span>
-          </h1>
+        <h1>아이의 마음을 이해하는 첫걸음</h1>
 
-          <p class="hero-description">
-            사람의 마음을 이해하고,<br>
-            서로의 이야기를 나누며,<br>
-            함께 성장하기 위한 공간입니다.
-          </p>
-        </div>
+        <p class="hero-description">
+          아이의 마음을 살피고, 부모의 고민을 나누며,<br>
+          필요한 도움을 연결합니다.
+        </p>
 
-        <div class="hero-visual">
-          <div class="hero-circle"></div>
-          <div class="hero-plant">🌱</div>
+        <div class="service-cards">
+          <a href="#guide" class="service-card">
+            <span class="service-icon" aria-hidden="true">🌱</span>
+            <strong>부모를 위한 마음 안내서</strong>
+            <span>아이의 감정과 행동을 이해하고 일상에서 활용할 수 있는 양육·대화 정보</span>
+            <em>안내서 보기 →</em>
+          </a>
 
-          <div class="hero-note">
-            <span>천천히</span>
-            <strong>각자의 속도로<br>자라나는 마음</strong>
-          </div>
+          <a href="#resources" class="service-card">
+            <span class="service-icon" aria-hidden="true">📄</span>
+            <strong>아이의 마음을 이해하는 자료실</strong>
+            <span>감정 카드와 활동지를 PDF로 내려받아 출력해서 사용할 수 있어요</span>
+            <em>자료실 가기 →</em>
+          </a>
+
+          <a href="#help" class="service-card">
+            <span class="service-icon" aria-hidden="true">🤝</span>
+            <strong>도움이 필요한 사람을 위한 안내</strong>
+            <span>공공 상담기관의 역할을 알아보고 내 주변 기관을 찾아보세요</span>
+            <em>기관 찾기 →</em>
+          </a>
         </div>
 
       </div>
+    </section>
+
+
+    <!-- ① 부모를 위한 마음 안내서 -->
+    <section class="guide-section section" id="guide">
+
+      <div class="section-heading">
+        <p class="eyebrow">PARENT GUIDE</p>
+        <h2>부모를 위한 마음 안내서</h2>
+        <p>
+          실제 가정에서 겪는 상황을 중심으로<br>
+          아이의 마음을 이해하는 방법을 담았습니다.
+        </p>
+      </div>
+
+      <div class="post-grid guide-grid" id="guidePosts"></div>
+
+    </section>
+
+
+    <!-- ② 아이의 마음을 이해하는 자료실 -->
+    <section class="resources-section section" id="resources">
+
+      <div class="section-heading">
+        <p class="eyebrow">RESOURCES</p>
+        <h2>아이의 마음을 이해하는 자료실</h2>
+        <p>
+          감정 표현과 자기 이해를 돕는 자료입니다.<br>
+          PDF로 내려받아 가정과 교육 현장에서 출력해 사용해 보세요.
+        </p>
+      </div>
+
+      <div class="story-filter" id="resourceFilters" role="group" aria-label="자료 주제 분류"></div>
+
+      <div class="resource-grid" id="resourceList"></div>
+
+    </section>
+
+
+    <!-- ③ 도움이 필요한 사람을 위한 안내 -->
+    <section class="help-section section" id="help">
+
+      <div class="section-heading">
+        <p class="eyebrow">FIND HELP</p>
+        <h2>도움이 필요한 사람을 위한 안내</h2>
+        <p>
+          어디에 도움을 청해야 할지 막막할 때,<br>
+          공공 상담기관의 역할과 이용 방법을 알아보세요.
+        </p>
+      </div>
+
+      <!-- 위기 상황 -->
+      <aside class="crisis-box" aria-labelledby="crisisTitle">
+        <div class="crisis-text">
+          <h3 id="crisisTitle">지금 위급하거나 안전이 걱정된다면</h3>
+          <p>
+            나 또는 다른 사람이 위험한 상황이라면 기다리지 말고 바로 연락해 주세요.
+          </p>
+        </div>
+        <ul class="crisis-list" id="crisisList"></ul>
+      </aside>
+
+      <!-- 기관 소개 -->
+      <div class="agency-list" id="agencyList"></div>
+
+      <!-- 내 주변 상담기관 찾기 -->
+      <div class="finder" id="finder">
+
+        <div class="finder-head">
+          <h3>내 주변 상담기관 찾기</h3>
+          <p>
+            사는 지역과 고민을 선택하면 도움이 될 수 있는 기관 유형을 안내해 드려요.
+            기관의 정확한 위치와 연락처는 공식 사이트와 지도에서 확인할 수 있습니다.
+          </p>
+        </div>
+
+        <form class="finder-form" id="finderForm">
+
+          <div class="finder-row">
+            <div class="form-field">
+              <label for="regionSido">시·도</label>
+              <select id="regionSido"></select>
+            </div>
+
+            <div class="form-field">
+              <label for="regionSigungu">시·군·구</label>
+              <select id="regionSigungu" disabled>
+                <option value="">시·도를 먼저 선택해 주세요</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="concernType">고민 유형</label>
+            <select id="concernType"></select>
+          </div>
+
+          <div class="finder-row">
+            <div class="form-field">
+              <label for="agencyType">상담기관 유형</label>
+              <select id="agencyType"></select>
+            </div>
+
+            <div class="form-field">
+              <label for="agencyName">기관명 검색</label>
+              <input type="search" id="agencyName" placeholder="예: 가족센터" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="finder-actions">
+            <button type="submit" class="finder-btn primary">기관 찾기</button>
+            <button type="button" class="finder-btn" id="finderReset">초기화</button>
+          </div>
+
+        </form>
+
+        <div class="finder-results" id="finderResults" aria-live="polite">
+          <p class="finder-hint">지역이나 고민 유형을 선택한 뒤 ‘기관 찾기’를 눌러 주세요.</p>
+        </div>
+
+      </div>
+
+      <p class="help-disclaimer">
+        이 페이지의 기관 안내는 공공기관의 공식 자료를 바탕으로 한 참고 정보입니다.
+        전화번호, 운영 방식, 이용 조건, 비용은 바뀔 수 있고 기관마다 다르므로
+        실제 이용 가능 여부와 상담 적합성은 해당 기관에 직접 확인해 주세요.
+      </p>
+
     </section>
 
 
@@ -108,8 +242,8 @@
         <p class="eyebrow">STORIES</p>
         <h2>마음 이야기</h2>
         <p>
-          사람의 마음과 관계에 관한 생각을 나누며<br>
-          서로를 조금 더 이해해 봅니다.
+          아이의 마음, 공감과 이해, 관계와 성장에 대한<br>
+          생각을 나눕니다.
         </p>
       </div>
 
@@ -153,7 +287,7 @@
     </section>
 
 
-    <!-- 소개 -->
+    <!-- 마음틔움 소개 -->
     <section class="about-section" id="about">
 
       <div class="about-inner">
@@ -170,19 +304,14 @@
 
           <h2>
             마음틔움은<br>
-            마음을 이해하고<br>
-            함께 성장하는 공간입니다.
+            아이의 마음을 이해하고<br>
+            도움을 연결하는 공간입니다.
           </h2>
 
           <p>
-            사람의 마음을 이해하고, 서로의 이야기를 나누며,
-            함께 성장하기 위한 공간입니다.
-          </p>
-
-          <p>
-            상담을 공부하며 만나는 다양한 생각과 경험,
-            아이들의 마음을 이해하기 위한 고민,
-            그리고 관계 속에서 발견하는 작은 변화들을 기록합니다.
+            부모와 아이·청소년이 필요한 정보를 쉽게 얻고,
+            도움이 필요할 때 알맞은 상담·지원기관을 찾을 수 있도록
+            이 홈페이지를 만들었습니다.
           </p>
 
           <div class="about-highlight">
@@ -203,17 +332,21 @@
     </section>
 
 
-    <!-- 문의 -->
+    <!-- 문의하기 -->
     <section class="contact-section" id="contact">
 
       <div class="contact-inner">
 
         <div class="contact-text">
           <p class="eyebrow">CONTACT</p>
-          <h2>함께 이야기를 나누고 싶다면</h2>
+          <h2>문의하기</h2>
           <p>
-            궁금한 점이나 마음틔움에 전하고 싶은 이야기가 있다면
-            편하게 연락해 주세요.
+            홈페이지 이용에 관한 문의나 의견이 있다면
+            편하게 남겨 주세요.
+          </p>
+          <p class="contact-warning">
+            상담이 급하거나 위기 상황이라면 이 문의창이 아니라
+            위의 ‘도움이 필요한 사람을 위한 안내’에 있는 기관과 긴급 연락처를 이용해 주세요.
           </p>
         </div>
 
@@ -227,6 +360,7 @@
                 id="contactName"
                 name="name"
                 placeholder="이름"
+                maxlength="50"
                 required
               >
             </div>
@@ -238,6 +372,7 @@
                 id="contactEmail"
                 name="email"
                 placeholder="답변받을 이메일"
+                maxlength="100"
                 required
               >
             </div>
@@ -261,23 +396,41 @@
               id="contactMessage"
               name="message"
               rows="5"
-              placeholder="나누고 싶은 이야기를 작성해 주세요."
+              maxlength="2000"
+              placeholder="나누고 싶은 이야기를 작성해 주세요. 실제 상담 사례나 민감한 개인정보는 적지 말아 주세요."
               required
             ></textarea>
           </div>
 
+          <!-- 스팸 방지용 숨김 입력칸 (사람은 비워 둡니다) -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="contactWebsite">웹사이트</label>
+            <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <details class="privacy-details">
+            <summary>개인정보 수집·이용 안내 보기</summary>
+            <ul>
+              <li><strong>수집 항목:</strong> 이름, 이메일, 문의 유형, 문의 내용</li>
+              <li><strong>수집·이용 목적:</strong> 문의 확인 및 답변</li>
+              <li><strong>보유·이용 기간:</strong> 문의에 대한 답변을 마친 후 지체 없이 파기합니다.</li>
+              <li><strong>동의 거부 권리:</strong> 개인정보 수집·이용에 동의하지 않을 수 있으며, 이 경우 문의 접수가 어렵습니다.</li>
+              <li>실제 상담 사례, 주민등록번호, 건강 정보 등 민감한 개인정보는 문의 내용에 적지 말아 주세요.</li>
+            </ul>
+          </details>
+
           <label class="privacy-check">
             <input type="checkbox" id="privacyAgree" required>
-            <span>문의 내용 전달을 위한 개인정보 처리에 동의합니다.</span>
+            <span>개인정보 수집·이용 안내를 확인했으며 이에 동의합니다.</span>
           </label>
 
-          <button type="submit" class="contact-submit">
+          <button type="submit" class="contact-submit" id="contactSubmit">
             문의 보내기 →
           </button>
 
-          <p class="form-disclaimer">
-            문의 보내기는 이메일 프로그램을 이용하는 방식으로 작동합니다.
-          </p>
+          <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+
+          <p class="form-disclaimer" id="contactDisclaimer"></p>
 
         </form>
 
@@ -288,7 +441,7 @@
   </main>
 
 
-  <!-- 푸터 -->
+  <!-- 푸터 (하단 메뉴) -->
   <footer class="footer">
     <div class="footer-inner">
 
@@ -298,24 +451,25 @@
       </a>
 
       <p class="footer-message">
-        마음이 자라고, 이해가 피어나는 곳.
+        아이의 마음을 이해하고, 부모의 고민을 나누며, 필요한 도움을 연결합니다.
       </p>
 
-      <div class="footer-links">
+      <nav class="footer-links" aria-label="하단 메뉴">
         <a href="#journey">상담여정</a>
         <a href="#stories">마음 이야기</a>
-        <a href="#about">소개</a>
-        <a href="#contact">문의</a>
-      </div>
+        <a href="#about">마음틔움 소개</a>
+        <a href="#contact">문의하기</a>
+      </nav>
 
       <div class="footer-bottom">
         <span>© <span id="currentYear"></span> 마음틔움</span>
-        <span>사람의 마음을 이해하고 함께 성장합니다.</span>
+        <span>기관 안내는 참고 정보이며, 이용 전 해당 기관에 확인해 주세요.</span>
       </div>
 
     </div>
   </footer>
 
+  <script src="data.js"></script>
   <script src="script.js"></script>
 
 </body>
