@@ -2,20 +2,27 @@
 /****************************************************
  * 마음틔움 홈페이지 기능
  * 1. 모바일 메뉴
- * 2. 상담여정 게시글
- * 3. 이야기 게시판 및 필터
+ * 2. 부모를 위한 마음 안내서 / 자료실 / 기관 안내 / 기관 찾기
+ * 3. 상담여정·마음 이야기 게시글
  * 4. 글 읽기 모달
- * 5. 문의 이메일 보내기
- * 6. 관리자 화면 미리보기
+ * 5. 문의하기 (구글 시트 저장 또는 이메일)
+ *
+ * 안내서·자료실·기관 정보 데이터는 data.js에 있습니다.
  ****************************************************/
 
 /*
-  [중요]
-  아래 이메일 주소를 실제 문의를 받을 이메일로 변경하세요.
+  [문의 받기 설정]
 
-  현재 문의 폼은 이메일 프로그램을 여는 방식입니다.
-  서버에 문의가 저장되는 기능은 아직 연결되어 있지 않습니다.
+  APPS_SCRIPT_URL
+    구글 앱스 스크립트 웹 앱 주소를 넣으면 문의가 구글 시트에 저장됩니다.
+    (설정 방법은 apps-script/README.md 참고)
+    비워 두면 기존처럼 이메일 프로그램을 여는 방식으로 작동합니다.
+
+  CONTACT_EMAIL
+    이메일 방식으로 문의를 받을 때, 그리고 전송에 실패했을 때 안내할 주소입니다.
 */
+
+const APPS_SCRIPT_URL = "";
 
 const CONTACT_EMAIL = "jh0118gm@naver.com";
 
@@ -231,16 +238,6 @@ const storyArticles = [
 
 
 /****************************************************
- * 마음틔움 홈페이지 기능
- *
- * 중요:
- * 기존 파일 맨 위의 CONTACT_EMAIL,
- * journeyArticles 배열, storyArticles 배열은 그대로 유지하세요.
- * 아래 코드는 그 데이터 바로 아래부터 파일 끝까지 교체하세요.
- ****************************************************/
-
-
-/****************************************************
  * DOM 요소
  ****************************************************/
 
@@ -259,6 +256,27 @@ let currentSearchTerm = "";
 let showAllStories = false;
 
 const INITIAL_STORY_COUNT = 3;
+
+
+/****************************************************
+ * 작은 도우미 함수
+ ****************************************************/
+
+// 요소를 안전하게 만들기 (데이터는 항상 textContent로 넣습니다)
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function externalLink(url, label, className) {
+  const a = el("a", className, label);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
 
 
 /****************************************************
@@ -331,6 +349,22 @@ function createPostCard(article, index) {
   card.style.cursor = "pointer";
 
   return card;
+}
+
+
+/****************************************************
+ * 부모를 위한 마음 안내서
+ ****************************************************/
+
+function renderGuidePosts() {
+  const grid = document.getElementById("guidePosts");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  guideArticles.forEach((article, index) => {
+    grid.appendChild(createPostCard(article, index));
+  });
 }
 
 
@@ -415,7 +449,7 @@ function renderStoryPosts() {
 
 
 /****************************************************
- * 카테고리 필터
+ * 마음 이야기 카테고리 필터
  ****************************************************/
 
 if (storyFilters) {
@@ -436,7 +470,7 @@ if (storyFilters) {
 
 
 /****************************************************
- * 검색 기능
+ * 마음 이야기 검색 기능
  ****************************************************/
 
 if (storySearch) {
@@ -450,7 +484,7 @@ if (storySearch) {
 
 
 /****************************************************
- * 더보기 / 접기
+ * 마음 이야기 더보기 / 접기
  ****************************************************/
 
 if (storyMore) {
@@ -481,6 +515,8 @@ function openArticle(article) {
 
   const modal = document.createElement("div");
   modal.className = "article-modal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
 
   const modalContent = document.createElement("div");
   modalContent.className = "article-modal-content";
@@ -507,10 +543,21 @@ function openArticle(article) {
   body.textContent = article.content.trim();
 
   modalContent.append(closeButton, category, title, date, body);
+
+  // 공식 사이트 바로가기 링크가 있는 글
+  if (Array.isArray(article.links) && article.links.length) {
+    const linkBox = el("div", "article-modal-links");
+    article.links.forEach(item => {
+      linkBox.appendChild(externalLink(item.url, item.label + " ↗", "modal-link"));
+    });
+    modalContent.appendChild(linkBox);
+  }
+
   modal.appendChild(modalContent);
   document.body.appendChild(modal);
 
   document.body.style.overflow = "hidden";
+  closeButton.focus();
 
   function closeModal() {
     modal.remove();
@@ -537,85 +584,585 @@ function openArticle(article) {
 
 
 /****************************************************
- * 문의 폼
+ * 아이의 마음을 이해하는 자료실
  ****************************************************/
 
-if (contactForm) {
-  contactForm.addEventListener("submit", event => {
-    event.preventDefault();
+let currentResourceFilter = "all";
 
-    const name = document.getElementById("contactName").value.trim();
-    const email = document.getElementById("contactEmail").value.trim();
-    const type = document.getElementById("contactType").value;
-    const message = document.getElementById("contactMessage").value.trim();
-    const privacyAgree = document.getElementById("privacyAgree").checked;
+function createResourceCard(item) {
+  const card = el("article", "resource-card");
 
-    if (!name || !email || !type || !message) {
-      alert("모든 항목을 작성해 주세요.");
-      return;
+  const cover = el("div", "resource-cover", item.icon);
+  cover.setAttribute("aria-hidden", "true");
+
+  const body = el("div", "resource-body");
+
+  const tag = el("span", "post-category", item.categoryLabel);
+  const title = el("h3", "", item.title);
+
+  const meta = el("dl", "resource-meta");
+
+  const dt1 = el("dt", "", "활용 대상");
+  const dd1 = el("dd", "", item.target);
+  const dt2 = el("dt", "", "사용 방법");
+  const dd2 = el("dd", "", item.usage);
+  meta.append(dt1, dd1, dt2, dd2);
+
+  const actions = el("div", "resource-actions");
+
+  if (item.file) {
+    const download = el("a", "resource-btn primary", "PDF 내려받기");
+    download.href = item.file;
+    download.setAttribute("download", "");
+    actions.appendChild(download);
+
+    const open = externalLink(item.file, "미리보기", "resource-btn");
+    actions.appendChild(open);
+
+    if (item.pages) {
+      actions.appendChild(el("span", "resource-pages", item.pages));
     }
+  }
 
-    if (!privacyAgree) {
-      alert("개인정보 처리 동의가 필요합니다.");
-      return;
-    }
+  if (item.links) {
+    item.links.forEach(link => {
+      actions.appendChild(externalLink(link.url, link.label + " ↗", "resource-btn"));
+    });
+    actions.classList.add("resource-actions-links");
+  }
 
-    if (
-      CONTACT_EMAIL === "여기에이메일주소입력@example.com" ||
-      CONTACT_EMAIL.includes("여기에")
-    ) {
-      alert("script.js의 CONTACT_EMAIL에 실제 이메일 주소를 입력해 주세요.");
-      return;
-    }
+  body.append(tag, title, meta, actions);
+  card.append(cover, body);
 
-    const subject = `[마음틔움 문의] ${type}`;
+  return card;
+}
 
-    const body = `
-문의 유형: ${type}
+function renderResources() {
+  const list = document.getElementById("resourceList");
+  const filters = document.getElementById("resourceFilters");
+  if (!list || !filters) return;
 
-이름: ${name}
-답변받을 이메일: ${email}
+  // 분류 버튼 (처음 한 번만 생성)
+  if (!filters.children.length) {
+    resourceCategories.forEach(cat => {
+      const btn = el("button", "filter-btn", cat.label);
+      btn.type = "button";
+      btn.dataset.filter = cat.id;
+      btn.setAttribute("aria-pressed", String(cat.id === currentResourceFilter));
+      if (cat.id === currentResourceFilter) btn.classList.add("active");
 
-문의 내용:
-${message}
-`;
+      btn.addEventListener("click", () => {
+        currentResourceFilter = cat.id;
+        filters.querySelectorAll(".filter-btn").forEach(b => {
+          const active = b.dataset.filter === cat.id;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        renderResources();
+      });
 
-    const mailtoLink =
-      `mailto:${CONTACT_EMAIL}` +
-      `?subject=${encodeURIComponent(subject)}` +
-      `&body=${encodeURIComponent(body)}`;
+      filters.appendChild(btn);
+    });
+  }
 
-    alert(
-      "작성한 문의를 이메일로 전달하기 위해 이메일 프로그램을 열겠습니다. 이메일 프로그램에서 보내기를 완료해 주세요."
-    );
+  list.innerHTML = "";
 
-    window.location.href = mailtoLink;
+  const items = [...resourceItems, resourceLinks].filter(item =>
+    currentResourceFilter === "all" || item.category === currentResourceFilter
+  );
+
+  if (!items.length) {
+    list.appendChild(el("p", "story-empty", "이 주제의 자료는 준비 중입니다."));
+    return;
+  }
+
+  items.forEach(item => list.appendChild(createResourceCard(item)));
+}
+
+
+/****************************************************
+ * 위기 상황 긴급 연락처
+ ****************************************************/
+
+function renderCrisis() {
+  const list = document.getElementById("crisisList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  crisisContacts.forEach(contact => {
+    const li = el("li");
+    const a = el("a", "crisis-call");
+    a.href = `tel:${contact.number}`;
+    a.append(el("strong", "", contact.number), el("span", "", contact.label));
+    li.appendChild(a);
+    list.appendChild(li);
   });
 }
 
 
 /****************************************************
- * 관리자 화면 미리보기
+ * 상담기관 소개
  ****************************************************/
 
-function renderAdminPreview() {
-  const total = document.getElementById("adminTotal");
-  const waiting = document.getElementById("adminWaiting");
-  const answered = document.getElementById("adminAnswered");
-  const list = document.getElementById("adminInquiryList");
+function createAgencyCard(agency) {
+  const card = el("details", "agency-card");
+  card.id = `agency-${agency.id}`;
 
-  if (!total || !waiting || !answered || !list) return;
+  const summary = el("summary", "agency-summary");
+  summary.appendChild(el("span", "agency-icon", agency.icon));
 
-  total.textContent = "0";
-  waiting.textContent = "0";
-  answered.textContent = "0";
+  const heading = el("span", "agency-heading");
+  heading.append(
+    el("strong", "", agency.name),
+    el("span", "", agency.sub)
+  );
+  summary.appendChild(heading);
+  summary.appendChild(el("span", "agency-toggle", "자세히 보기"));
+  card.appendChild(summary);
 
-  list.innerHTML = `
-    <div class="admin-empty">
-      <p>현재 실제 문의 데이터가 연결되어 있지 않습니다.</p>
-      <p>문의 관리 기능은 서버 연결 후 사용할 수 있습니다.</p>
-    </div>
-  `;
+  const body = el("div", "agency-body");
+  const dl = el("dl");
+
+  function addRow(label, content) {
+    dl.appendChild(el("dt", "", label));
+    const dd = el("dd");
+    if (typeof content === "string") {
+      dd.textContent = content;
+    } else {
+      dd.appendChild(content);
+    }
+    dl.appendChild(dd);
+  }
+
+  addRow("1. 기관의 역할과 운영 목적", agency.role);
+  addRow("2. 주요 지원 대상", agency.target);
+  addRow("3. 제공하는 상담 및 지원 서비스", agency.services);
+  addRow("4. 부모상담·가족상담 가능 여부", agency.parentCounseling);
+  addRow("5. 이용 방법 및 신청 절차", agency.howTo);
+  addRow("6. 이용 비용과 조건", agency.cost);
+
+  // 7. 위치 및 연락처
+  const place = el("div");
+  place.appendChild(el("p", "", agency.location));
+  const contact = el("p", "agency-contact");
+  contact.appendChild(document.createTextNode("연락처: "));
+  if (agency.tel) {
+    const tel = el("a", "", agency.contactText);
+    tel.href = `tel:${agency.tel}`;
+    contact.appendChild(tel);
+  } else {
+    contact.appendChild(document.createTextNode(agency.contactText));
+  }
+  place.appendChild(contact);
+  addRow("7. 위치 및 연락처", place);
+
+  // 8. 공식 홈페이지
+  const sites = el("div", "agency-links");
+  sites.appendChild(externalLink(agency.site, `${agency.siteLabel} ↗`, "agency-link"));
+  if (agency.extraSite) {
+    sites.appendChild(externalLink(agency.extraSite.url, `${agency.extraSite.label} ↗`, "agency-link"));
+  }
+  addRow("8. 공식 홈페이지", sites);
+
+  body.appendChild(dl);
+
+  const finderBtn = el("button", "agency-find", "이 유형으로 내 주변 기관 찾기 ↓");
+  finderBtn.type = "button";
+  finderBtn.addEventListener("click", () => {
+    const typeSelect = document.getElementById("agencyType");
+    const concernSelect = document.getElementById("concernType");
+    if (typeSelect) typeSelect.value = agency.id;
+    if (concernSelect) concernSelect.value = "";
+    runFinder(true);
+    document.getElementById("finder").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  body.appendChild(finderBtn);
+
+  card.appendChild(body);
+  return card;
+}
+
+function renderAgencies() {
+  const list = document.getElementById("agencyList");
+  if (!list) return;
+
+  list.innerHTML = "";
+  agencies.forEach(agency => list.appendChild(createAgencyCard(agency)));
+}
+
+
+/****************************************************
+ * 내 주변 상담기관 찾기
+ ****************************************************/
+
+const regionSido = document.getElementById("regionSido");
+const regionSigungu = document.getElementById("regionSigungu");
+const concernSelect = document.getElementById("concernType");
+const agencyTypeSelect = document.getElementById("agencyType");
+const agencyNameInput = document.getElementById("agencyName");
+const finderForm = document.getElementById("finderForm");
+const finderResults = document.getElementById("finderResults");
+const finderReset = document.getElementById("finderReset");
+
+function addOption(select, value, label) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  select.appendChild(option);
+}
+
+function setupFinder() {
+  if (!finderForm) return;
+
+  // 시·도
+  addOption(regionSido, "", "시·도 선택 (선택 안 함)");
+  Object.keys(regions).forEach(name => addOption(regionSido, name, name));
+
+  // 고민 유형
+  addOption(concernSelect, "", "고민 유형 선택 (선택 안 함)");
+  concernTypes.forEach(type => addOption(concernSelect, type.id, type.label));
+
+  // 기관 유형
+  addOption(agencyTypeSelect, "", "전체 기관");
+  agencies.forEach(agency => addOption(agencyTypeSelect, agency.id, agency.name));
+
+  // 시·도를 바꾸면 시·군·구 목록 갱신
+  regionSido.addEventListener("change", () => {
+    regionSigungu.innerHTML = "";
+
+    if (!regionSido.value) {
+      regionSigungu.disabled = true;
+      addOption(regionSigungu, "", "시·도를 먼저 선택해 주세요");
+    } else {
+      regionSigungu.disabled = false;
+      addOption(regionSigungu, "", "시·군·구 선택 (전체)");
+      regions[regionSido.value].forEach(name => addOption(regionSigungu, name, name));
+    }
+
+    runFinder(false);
+  });
+
+  [regionSigungu, concernSelect, agencyTypeSelect].forEach(control => {
+    control.addEventListener("change", () => runFinder(false));
+  });
+
+  agencyNameInput.addEventListener("input", () => runFinder(false));
+
+  finderForm.addEventListener("submit", event => {
+    event.preventDefault();
+    runFinder(true);
+  });
+
+  finderReset.addEventListener("click", () => {
+    finderForm.reset();
+    regionSigungu.innerHTML = "";
+    regionSigungu.disabled = true;
+    addOption(regionSigungu, "", "시·도를 먼저 선택해 주세요");
+    showFinderHint();
+  });
+}
+
+function showFinderHint() {
+  finderResults.innerHTML = "";
+  finderResults.appendChild(
+    el("p", "finder-hint", "지역이나 고민 유형을 선택한 뒤 ‘기관 찾기’를 눌러 주세요.")
+  );
+}
+
+function normalize(text) {
+  return String(text).toLowerCase().replace(/\s+/g, "");
+}
+
+function currentRegionText() {
+  const sido = regionSido.value;
+  let sigungu = regionSigungu.value;
+  if (sigungu === "세종시 전체") sigungu = "";
+  return [sido, sigungu].filter(Boolean).join(" ");
+}
+
+// force가 true이면 아무것도 선택하지 않아도 전체 기관을 보여 줍니다.
+function runFinder(force) {
+  if (!finderForm) return;
+
+  const concern = concernSelect.value;
+  const type = agencyTypeSelect.value;
+  const name = agencyNameInput.value.trim();
+  const region = currentRegionText();
+
+  const hasFilter = concern || type || name || region;
+
+  if (!hasFilter && !force) {
+    showFinderHint();
+    return;
+  }
+
+  const matches = agencies.filter(agency => {
+    if (concern && !agency.concerns.includes(concern)) return false;
+    if (type && agency.id !== type) return false;
+    if (name) {
+      const haystack = normalize(`${agency.name} ${agency.shortName}`);
+      if (!haystack.includes(normalize(name))) return false;
+    }
+    return true;
+  });
+
+  renderFinderResults(matches, { concern, region });
+}
+
+function renderFinderResults(matches, options) {
+  finderResults.innerHTML = "";
+
+  const concernLabel = concernTypes.find(item => item.id === options.concern);
+  const summaryParts = [];
+  if (options.region) summaryParts.push(options.region);
+  if (concernLabel) summaryParts.push(concernLabel.label);
+
+  const head = el(
+    "p",
+    "finder-summary",
+    summaryParts.length
+      ? `${summaryParts.join(" · ")}에 도움이 될 수 있는 기관 ${matches.length}곳`
+      : `기관 ${matches.length}곳`
+  );
+  finderResults.appendChild(head);
+
+  // 위기 상황 안내
+  if (options.concern === "crisis") {
+    const warn = el("div", "finder-crisis");
+    warn.appendChild(
+      el(
+        "p",
+        "",
+        "지금 안전이 걱정되는 위급한 상황이라면 아래 기관을 찾기 전에 먼저 112 또는 119에 연락해 주세요. 마음이 많이 힘들 때는 자살예방 상담전화 109(24시간)에서 상담할 수 있습니다."
+      )
+    );
+    finderResults.appendChild(warn);
+  }
+
+  if (!matches.length) {
+    finderResults.appendChild(
+      el("p", "finder-empty", "조건에 맞는 기관 유형이 없습니다. 조건을 바꾸어 다시 찾아보세요.")
+    );
+    return;
+  }
+
+  const list = el("div", "finder-list");
+
+  matches.forEach(agency => {
+    const item = el("article", "finder-item");
+
+    const top = el("div", "finder-item-top");
+    top.append(el("span", "agency-icon", agency.icon));
+    const heading = el("div", "finder-item-heading");
+    heading.append(el("strong", "", agency.name), el("span", "", agency.sub));
+    top.appendChild(heading);
+    item.appendChild(top);
+
+    item.appendChild(el("p", "finder-item-target", `이런 분께: ${agency.target}`));
+    item.appendChild(el("p", "finder-item-contact", `연락처: ${agency.contactText}`));
+
+    // 위치 안내 (확인되지 않은 주소를 임의로 적지 않고 공식 목록·지도로 연결)
+    const place = options.region
+      ? `${options.region} 지역 ${agency.shortName}의 위치·전화번호·운영시간은 아래 지도와 공식 목록에서 확인해 주세요.`
+      : "지역을 선택하면 해당 지역 기준으로 지도가 열립니다.";
+    item.appendChild(el("p", "finder-item-place", place));
+
+    const actions = el("div", "finder-item-actions");
+
+    if (agency.tel) {
+      const tel = el("a", "resource-btn primary", "전화하기");
+      tel.href = `tel:${agency.tel}`;
+      actions.appendChild(tel);
+    }
+
+    const query = [options.region, agency.mapQuery].filter(Boolean).join(" ");
+    actions.appendChild(
+      externalLink(
+        `https://map.naver.com/p/search/${encodeURIComponent(query)}`,
+        "네이버 지도에서 위치 확인 ↗",
+        "resource-btn"
+      )
+    );
+    actions.appendChild(
+      externalLink(
+        `https://map.kakao.com/?q=${encodeURIComponent(query)}`,
+        "카카오맵에서 위치 확인 ↗",
+        "resource-btn"
+      )
+    );
+
+    if (agency.locator) {
+      actions.appendChild(externalLink(agency.locator.url, `${agency.locator.label} ↗`, "resource-btn"));
+    }
+
+    actions.appendChild(externalLink(agency.site, `${agency.siteLabel} 공식 홈페이지 ↗`, "resource-btn"));
+
+    item.appendChild(actions);
+
+    const detail = el("button", "agency-find", "기관 상세 안내 보기 ↑");
+    detail.type = "button";
+    detail.addEventListener("click", () => {
+      const card = document.getElementById(`agency-${agency.id}`);
+      if (card) {
+        card.open = true;
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+    item.appendChild(detail);
+
+    list.appendChild(item);
+  });
+
+  finderResults.appendChild(list);
+
+  finderResults.appendChild(
+    el(
+      "p",
+      "finder-note",
+      "개별 기관의 주소와 연락처, 운영시간은 확인되지 않은 정보를 임의로 적지 않기 위해 공식 사이트와 지도 검색으로 연결해 드립니다. 이용 전에 꼭 기관에 확인해 주세요."
+    )
+  );
+}
+
+
+/****************************************************
+ * 문의 폼
+ *
+ * 1) APPS_SCRIPT_URL이 입력되어 있으면
+ *    → 구글 시트에 문의가 저장됩니다.
+ * 2) 비어 있으면
+ *    → 기존처럼 이메일 프로그램을 여는 방식으로 작동합니다.
+ ****************************************************/
+
+const contactSubmit = document.getElementById("contactSubmit");
+const contactStatus = document.getElementById("contactStatus");
+const contactDisclaimer = document.getElementById("contactDisclaimer");
+
+let lastSubmitTime = 0;
+const SUBMIT_COOLDOWN_MS = 30000;
+
+function setStatus(message, kind) {
+  if (!contactStatus) return;
+  contactStatus.textContent = message;
+  contactStatus.className = "form-status" + (kind ? ` ${kind}` : "");
+}
+
+function openMailFallback(data) {
+  const subject = `[마음틔움 문의] ${data.type}`;
+
+  const body = `
+문의 유형: ${data.type}
+
+이름: ${data.name}
+답변받을 이메일: ${data.email}
+
+문의 내용:
+${data.message}
+`;
+
+  const mailtoLink =
+    `mailto:${CONTACT_EMAIL}` +
+    `?subject=${encodeURIComponent(subject)}` +
+    `&body=${encodeURIComponent(body)}`;
+
+  window.location.href = mailtoLink;
+}
+
+async function sendToSheet(data) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const response = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: new URLSearchParams(data),
+      signal: controller.signal
+    });
+
+    if (!response.ok) throw new Error("서버 응답 오류");
+
+    const result = await response.json();
+    if (!result || result.ok !== true) throw new Error("저장 실패");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+if (contactForm) {
+  const useSheet = Boolean(APPS_SCRIPT_URL);
+
+  if (contactDisclaimer) {
+    contactDisclaimer.textContent = useSheet
+      ? "남겨 주신 문의는 마음틔움 운영자에게 전달됩니다."
+      : "문의 보내기는 이메일 프로그램을 이용하는 방식으로 작동합니다.";
+  }
+
+  contactForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const data = {
+      name: document.getElementById("contactName").value.trim(),
+      email: document.getElementById("contactEmail").value.trim(),
+      type: document.getElementById("contactType").value,
+      message: document.getElementById("contactMessage").value.trim()
+    };
+    const privacyAgree = document.getElementById("privacyAgree").checked;
+    const honeypot = document.getElementById("contactWebsite").value;
+
+    if (!data.name || !data.email || !data.type || !data.message) {
+      setStatus("모든 항목을 작성해 주세요.", "error");
+      return;
+    }
+
+    if (!privacyAgree) {
+      setStatus("개인정보 수집·이용 안내에 동의해 주세요.", "error");
+      return;
+    }
+
+    // 스팸 방지: 숨김 칸이 채워져 있으면 전송하지 않고 성공한 것처럼 처리
+    if (honeypot) {
+      setStatus("문의가 접수되었습니다.", "success");
+      contactForm.reset();
+      return;
+    }
+
+    if (!useSheet) {
+      if (!CONTACT_EMAIL || CONTACT_EMAIL.includes("여기에")) {
+        setStatus("script.js의 CONTACT_EMAIL에 실제 이메일 주소를 입력해 주세요.", "error");
+        return;
+      }
+      setStatus("이메일 프로그램을 열었습니다. 이메일 프로그램에서 보내기를 완료해 주세요.", "info");
+      openMailFallback(data);
+      return;
+    }
+
+    // 짧은 시간에 반복 전송 방지
+    const now = Date.now();
+    if (now - lastSubmitTime < SUBMIT_COOLDOWN_MS) {
+      setStatus("잠시 후에 다시 보내 주세요.", "error");
+      return;
+    }
+
+    contactSubmit.disabled = true;
+    contactSubmit.textContent = "보내는 중...";
+    setStatus("", "");
+
+    try {
+      await sendToSheet(data);
+      lastSubmitTime = Date.now();
+      setStatus("문의가 접수되었습니다. 남겨 주신 이메일로 답변드릴게요. 감사합니다.", "success");
+      contactForm.reset();
+    } catch (error) {
+      setStatus(
+        "문의를 보내지 못했습니다. 잠시 후 다시 시도하거나 다음 이메일로 보내 주세요: " + CONTACT_EMAIL,
+        "error"
+      );
+    } finally {
+      contactSubmit.disabled = false;
+      contactSubmit.textContent = "문의 보내기 →";
+    }
+  });
 }
 
 
@@ -634,6 +1181,10 @@ if (currentYear) {
  * 초기 실행
  ****************************************************/
 
+renderGuidePosts();
+renderResources();
+renderCrisis();
+renderAgencies();
+setupFinder();
 renderJourneyPosts();
 renderStoryPosts();
-renderAdminPreview();
