@@ -22,7 +22,7 @@
     이메일 방식으로 문의를 받을 때, 그리고 전송에 실패했을 때 안내할 주소입니다.
 */
 
-const APPS_SCRIPT_URL = "";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyXKs1I8DIFbg_Y8AKUW2mW5Y_C7gZnUPEMqpMOiJm_7YuhgytjtYTFHWTv-ymxmqVRGw/exec";
 
 const CONTACT_EMAIL = "jh0118gm@naver.com";
 
