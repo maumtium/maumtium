@@ -1909,3 +1909,282 @@ button {
     letter-spacing: -0.5px;
   }
 }
+
+
+/* =========================================
+   상단바 '더보기' 메뉴
+========================================= */
+
+.nav-more {
+  position: relative;
+}
+
+.nav-more-btn {
+  padding: 0;
+  background: none;
+  border: none;
+  color: #596259;
+  font-family: inherit;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.nav-more-btn:hover,
+.nav-more.open .nav-more-btn {
+  color: var(--green-dark);
+}
+
+.nav-more-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 18px);
+  right: -12px;
+  min-width: 170px;
+  padding: 10px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 14px 30px rgba(50, 70, 50, 0.1);
+  z-index: 120;
+}
+
+.nav-more.open .nav-more-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-more-menu a {
+  padding: 10px 14px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.nav-more-menu a:hover {
+  background: var(--green-light);
+}
+
+/* 메뉴 이름이 길어서 조금 일찍 접습니다 (더보기가 추가되어 1100px로 조정) */
+@media (max-width: 1100px) {
+  .header-inner {
+    height: 68px;
+    padding: 0 20px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    padding: 22px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  .nav a {
+    font-size: 15px;
+  }
+
+  /* 모바일 메뉴에서는 더보기 항목을 접지 않고 바로 보여 줍니다 */
+  .nav-more {
+    width: 100%;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-more-btn {
+    display: none;
+  }
+
+  .nav-more-menu {
+    display: flex;
+    flex-direction: column;
+    position: static;
+    min-width: 0;
+    padding: 0;
+    gap: 20px;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .nav-more-menu a {
+    padding: 0;
+  }
+
+  .nav-more-menu a:hover {
+    background: none;
+  }
+}
+
+
+/* =========================================
+   안내서 · 자료실 카드도 상담여정처럼
+   화면이 줄어도 3개씩 한 줄 유지
+========================================= */
+
+@media (max-width: 850px) {
+  .guide-grid,
+  .resource-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .guide-grid .post-content {
+    padding: 16px;
+  }
+
+  .guide-grid .post-content h3 {
+    font-size: 14px;
+  }
+
+  .guide-grid .post-content > p {
+    font-size: 12px;
+    min-height: 0;
+  }
+
+  .guide-grid .post-cover {
+    height: 115px;
+  }
+
+  .resource-cover {
+    height: 80px;
+    font-size: 30px;
+  }
+
+  .resource-body {
+    padding: 16px;
+  }
+
+  .resource-body h3 {
+    font-size: 14px;
+    margin: 8px 0 10px;
+  }
+
+  .resource-meta dd {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .resource-btn {
+    padding: 7px 11px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .guide-grid,
+  .resource-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* 안내서 카드 (상담여정 카드와 같은 크기 규칙) */
+  .guide-grid .post-cover {
+    height: 75px;
+    font-size: 25px;
+  }
+
+  .guide-grid .post-content {
+    padding: 10px 8px;
+  }
+
+  .guide-grid .post-category {
+    font-size: 10px;
+  }
+
+  .guide-grid .post-content h3 {
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 7px 0;
+    word-break: break-word;
+  }
+
+  .guide-grid .post-content > p {
+    font-size: 10px;
+    line-height: 1.6;
+    min-height: 0;
+    word-break: break-word;
+  }
+
+  .guide-grid .post-read {
+    font-size: 10px;
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  .guide-grid .post-date {
+    font-size: 9px;
+    margin-top: 10px;
+  }
+
+  /* 자료실 카드: 글이 길어서 핵심만 남기고 작게 */
+  .resource-cover {
+    height: 60px;
+    font-size: 24px;
+  }
+
+  .resource-body {
+    padding: 10px 8px;
+  }
+
+  .resource-body .post-category {
+    font-size: 10px;
+  }
+
+  .resource-body h3 {
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 6px 0 8px;
+    word-break: break-word;
+  }
+
+  .resource-meta dt {
+    margin-top: 6px;
+    font-size: 9.5px;
+  }
+
+  .resource-meta dd {
+    font-size: 10px;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+
+  /* '사용 방법' 설명은 PDF 안에도 있어서 작은 화면에서는 숨김 */
+  .resource-meta dt:nth-of-type(2),
+  .resource-meta dd:nth-of-type(2) {
+    display: none;
+  }
+
+  .resource-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-top: 12px;
+  }
+
+  .resource-btn {
+    padding: 6px 4px;
+    font-size: 10px;
+    line-height: 1.45;
+    text-align: center;
+    border-radius: 14px;
+    word-break: break-word;
+  }
+
+  .resource-preview,
+  .resource-pages {
+    display: none;
+  }
+}
