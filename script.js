@@ -22,7 +22,7 @@
     이메일 방식으로 문의를 받을 때, 그리고 전송에 실패했을 때 안내할 주소입니다.
 */
 
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyXKs1I8DIFbg_Y8AKUW2mW5Y_C7gZnUPEMqpMOiJm_7YuhgytjtYTFHWTv-ymxmqVRGw/exec";
+const APPS_SCRIPT_URL = "";
 
 const CONTACT_EMAIL = "jh0118gm@naver.com";
 
@@ -294,6 +294,39 @@ if (menuToggle && mainNav) {
       mainNav.classList.remove("open");
       menuToggle.setAttribute("aria-expanded", "false");
     });
+  });
+}
+
+
+/****************************************************
+ * 상단바 '더보기' 메뉴
+ ****************************************************/
+
+const navMore = document.getElementById("navMore");
+const navMoreBtn = document.getElementById("navMoreBtn");
+
+if (navMore && navMoreBtn) {
+  function setNavMore(open) {
+    navMore.classList.toggle("open", open);
+    navMoreBtn.setAttribute("aria-expanded", String(open));
+  }
+
+  navMoreBtn.addEventListener("click", () => {
+    setNavMore(!navMore.classList.contains("open"));
+  });
+
+  // 메뉴 안의 링크를 누르면 닫기
+  navMore.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => setNavMore(false));
+  });
+
+  // 바깥을 누르거나 Esc를 누르면 닫기
+  document.addEventListener("click", event => {
+    if (!navMore.contains(event.target)) setNavMore(false);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") setNavMore(false);
   });
 }
 
@@ -616,7 +649,7 @@ function createResourceCard(item) {
     download.setAttribute("download", "");
     actions.appendChild(download);
 
-    const open = externalLink(item.file, "미리보기", "resource-btn");
+    const open = externalLink(item.file, "미리보기", "resource-btn resource-preview");
     actions.appendChild(open);
 
     if (item.pages) {
